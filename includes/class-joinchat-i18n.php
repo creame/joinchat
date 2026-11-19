@@ -49,7 +49,7 @@ class Joinchat_I18n {
 			add_action( 'joinchat_register_translations', array( $this, 'register_translations' ), 10, 3 );
 
 			if ( $this->is_ml( 'wpml' ) ) {
-				// Allow translate numeric phone fields in WPML Translation Editor.
+				// Allow translate numeric phone fields and exclude "view" field in WPML Translation Editor.
 				add_filter( 'wpml_tm_job_field_is_translatable', array( $this, 'wpml_phone_is_translatable' ), 10, 2 );
 				// Readable labels and field styles in WPML Translation Editor.
 				add_filter( 'wpml_tm_adjust_translation_fields', array( $this, 'wpml_adjust_translation_fields' ) );
@@ -295,7 +295,10 @@ class Joinchat_I18n {
 	 * Force post/term meta "_joinchat[telephone]" to be translatable.
 	 * Note: also requires "allow-translatable-job-fields" in wpml-config.xml for ATE.
 	 *
+	 * Exclude post/term meta "_joinchat[view]" (yes/no visibility flag) from translation.
+	 *
 	 * @since 6.4.4
+	 * @since 6.4.5 Exclude "view" field.
 	 * @param  bool  $is_translatable Whether the field is translatable.
 	 * @param  array $field           Translation job field.
 	 * @return bool
@@ -306,6 +309,10 @@ class Joinchat_I18n {
 
 		if ( 'field-_joinchat-0-telephone' === $type ) {
 			return true;
+		}
+
+		if ( 'field-_joinchat-0-view' === $type ) {
+			return false;
 		}
 
 		return $is_translatable;
