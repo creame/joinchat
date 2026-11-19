@@ -15,12 +15,15 @@
   --cl: 49%;
   --bw: 1;
   --text: hsl(0deg 0% clamp(0%, var(--bw) * 1000%, 100%) / clamp(70%, var(--bw) * 1000%, 100%));
-  --hover: hsl(var(--ch) var(--cs) calc(20% + var(--cl)));
+  --hover: hsl(var(--ch) var(--cs) calc(var(--cl) + clamp(-20%, 100 * (75.5% - var(--cl)), 20%)));
   --hsl: var(--ch) var(--cs) var(--cl);
   --color: hsl(var(--hsl));
-  --dark: hsl(var(--ch) var(--cs) calc(-10% + var(--cl)));
+  --dark: hsl(var(--ch) var(--cs) calc(var(--cl) + clamp(-10%, 100 * (15.5% - var(--cl)), 15%)));
   --bg: hsl(var(--hsl) / 4%);
-  --msg: var(--color);
+  --msg: hsl(var(--ch) var(--cs) min(var(--cl), 35% + clamp(0%, 100 * (70.5% - var(--cl)), 100%)));
+  --msg-dark: hsl(var(--ch) var(--cs) max(-10% + var(--cl), 70% - clamp(0%, 100 * (-29.5% + var(--cl)), 100%)));
+  --msg-hover: hsl(var(--ch) var(--cs) min(20% + var(--cl), 50% + clamp(0%, 100 * (70.5% - var(--cl)), 100%)));
+  --msg-hover-dark: hsl(var(--ch) var(--cs) max(var(--cl) + clamp(-20%, 100 * (75.5% - var(--cl)), 20%), 85% - clamp(0%, 100 * (-29.5% + var(--cl)), 100%)));
 
   color: var(--text);
   display: none;
@@ -59,7 +62,8 @@
 }
 
 .joinchat--dark {
-  --msg: var(--dark);
+  --msg: var(--msg-dark);
+  --msg-hover: var(--msg-hover-dark);
 }
 
 .joinchat--noanim {
@@ -73,12 +77,6 @@
 
 .joinchat--hidden {
   display: none !important;
-}
-
-@supports not (width: clamp(1px, 1%, 10px)) {
-  .joinchat {
-    --text: hsl(0deg 0% calc(var(--bw) * 1%) / 90%);
-  }
 }
 
 .joinchat__button {
@@ -833,8 +831,7 @@
 
 .joinchat__bubble a:hover,
 .joinchat__bubble a:active {
-  color: var(--hover) !important;
-  border-color: var(--hover);
+  color: var(--msg-hover) !important;
 }
 
 .joinchat__bubble a.joinchat__btn {
@@ -843,7 +840,7 @@
   max-width: 100%;
   padding: 10px 20px;
   margin: 5px 0;
-  border: 3px solid var(--msg);
+  border: 3px solid currentcolor;
   border-radius: 23px;
   line-height: 20px;
   text-align: center;
@@ -1126,7 +1123,7 @@
     left: 0;
     right: 0;
     transform: none;
-    border-radius: 0 0 4px 4px;
+    border-radius: 0 0 4px 4px !important;
   }
 }
 
@@ -1145,7 +1142,8 @@
 
 @media (prefers-color-scheme: dark) {
   .joinchat--dark-auto {
-    --msg: var(--dark);
+    --msg: var(--msg-dark);
+    --msg-hover: var(--msg-hover-dark);
   }
 
   .joinchat--dark-auto .joinchat__chatbox {

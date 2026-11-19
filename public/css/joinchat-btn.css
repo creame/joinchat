@@ -13,7 +13,7 @@
   --cl: 49%;
   --bw: 1;
   --text: hsl(0deg 0% clamp(0%, var(--bw) * 1000%, 100%) / clamp(70%, var(--bw) * 1000%, 100%));
-  --hover: hsl(var(--ch) var(--cs) calc(20% + var(--cl)));
+  --hover: hsl(var(--ch) var(--cs) calc(var(--cl) + clamp(-20%, 100 * (75.5% - var(--cl)), 20%)));
   --color: hsl(var(--ch) var(--cs) var(--cl));
 
   display: none;

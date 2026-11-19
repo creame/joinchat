@@ -16,14 +16,21 @@
   --cl: 49%;
   --bw: 1; // 0 Black text / 1 White text
   --text: hsl(0 0% clamp(0%, var(--bw)*1000%, 100%) / clamp(70%, var(--bw)*1000%, 100%)); // White hsl(0 0% 100% / 100%) / Black hsl(0 0% 0% / 70%)
-  --hover: hsl(var(--ch) var(--cs) calc(var(--cl) + 20%)); // lighter color
+  // Hover: +20% lighter, but -20% (darker) on very light colors (L > 75%) so white/pastel colors also change
+  --hover: hsl(var(--ch) var(--cs) calc(var(--cl) + clamp(-20%, (75.5% - var(--cl))*100, 20%)));
 
   @if $type == full {
     --hsl: var(--ch) var(--cs) var(--cl);
     --color: hsl(var(--hsl));
-    --dark: hsl(var(--ch) var(--cs) calc(var(--cl) - 10%));  // darker color
+    // Dark: -10% darker, but +15% (lighter) on very dark colors (L < 15%) so black/near-black also change
+    --dark: hsl(var(--ch) var(--cs) calc(var(--cl) + clamp(-10%, (15.5% - var(--cl))*100, 15%)));
     --bg: hsl(var(--hsl) / 4%);
-    --msg: var(--color);
+    // Message accent (links, buttons) readable on bubbles: light colors (L > 70%) use L 35% on white bubbles, dark colors (L < 30%) use L 70% on dark bubbles (#505050)
+    --msg: hsl(var(--ch) var(--cs) min(var(--cl), 35% + clamp(0%, (70.5% - var(--cl))*100, 100%)));
+    --msg-dark: hsl(var(--ch) var(--cs) max(var(--cl) - 10%, 70% - clamp(0%, (var(--cl) - 29.5%)*100, 100%)));
+    // Message accent hover: like --hover, but L 50% on light bubbles and L 85% on dark bubbles for the adjusted colors
+    --msg-hover: hsl(var(--ch) var(--cs) min(var(--cl) + 20%, 50% + clamp(0%, (70.5% - var(--cl))*100, 100%)));
+    --msg-hover-dark: hsl(var(--ch) var(--cs) max(var(--cl) + clamp(-20%, (75.5% - var(--cl))*100, 20%), 85% - clamp(0%, (var(--cl) - 29.5%)*100, 100%)));
 
     color: var(--text);
   } @else {
@@ -84,7 +91,8 @@
 
   @if $type == full {
     &--dark {
-      --msg: var(--dark);
+      --msg: var(--msg-dark);
+      --msg-hover: var(--msg-hover-dark);
     }
   }
 
@@ -111,16 +119,10 @@
 }
 
 @if $type == full {
-  // Fallback (Microsoft Edge for Android & iOS < 13.7)
-  @supports not (width: clamp(1px, 1%, 10px)) {
-    #{$class} {
-      --text: hsl(0 0% calc(var(--bw)*1%) / 90%);
-    }
-  }
-
   @include dark {
     #{$class}--dark-auto {
-      --msg: var(--dark);
+      --msg: var(--msg-dark);
+      --msg-hover: var(--msg-hover-dark);
     }
   }
 }

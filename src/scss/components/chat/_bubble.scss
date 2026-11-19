@@ -121,8 +121,7 @@
 
     &:hover,
     &:active {
-      color: var(--hover) !important;
-      border-color: var(--hover);
+      color: var(--msg-hover) !important;
     }
   }
 
@@ -132,7 +131,7 @@
     max-width: 100%;
     padding: 10px 20px;
     margin: 5px 0;
-    border: 3px solid var(--msg);
+    border: 3px solid currentColor;
     border-radius: 23px;
     line-height: 20px;
     text-align: center;

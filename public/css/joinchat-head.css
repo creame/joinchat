@@ -84,7 +84,7 @@
 
 .joinchat__button:has(.joinchat__button__ico):hover,
 .joinchat__button:has(.joinchat__button__ico):active {
-  background: hsl(var(--ch) var(--cs) calc(var(--cl) + 20%));
+  background: hsl(var(--ch) var(--cs) calc(var(--cl) + clamp(-20%, (75.5% - var(--cl))*100, 20%)));
 }
 
 /* END ICO */
