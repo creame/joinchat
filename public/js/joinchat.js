@@ -4,6 +4,7 @@
   let showed_at = 0;
   let is_starting = false;
   let start_blocked = false;
+  let return_focus = null; // Element to restore focus on chatbox close
 
 
   // MARK: joinchat_obj
@@ -198,6 +199,10 @@
     this.chatbox = true;
     showed_at = Date.now(); // Avoid faux clicks
 
+    // Remember focus (only when opened by user) to move it into the chatbox and restore it on close
+    const active = document.activeElement;
+    return_focus = ['button', 'trigger'].includes(trigger) && active && active !== document.body ? active : null;
+
     clearTimeout(this.open_text_anim_timeout);
     this.$div.classList.add('joinchat--chatbox');
     // In two steps to trigger animation
@@ -208,7 +213,13 @@
       this.$('.joinchat__badge').classList.replace('joinchat__badge--in', 'joinchat__badge--out');
     }
 
+    this.$('.joinchat__button')?.setAttribute('aria-expanded', 'true');
+
     document.dispatchEvent(new CustomEvent('joinchat:show', { detail: { trigger: trigger } }));
+
+    // Move focus into the chatbox (button is hidden), unless an add-on already did it
+    const jc_chatbox = this.$('.joinchat__chatbox');
+    if (return_focus && jc_chatbox && !jc_chatbox.contains(document.activeElement)) jc_chatbox.focus({ preventScroll: true });
   };
 
   // Close Chatbox and trigger event
@@ -216,8 +227,17 @@
     if (!this.chatbox) return;
 
     this.chatbox = false;
+
+    const jc_chatbox = this.$('.joinchat__chatbox');
+    const restore_focus = jc_chatbox && jc_chatbox.contains(document.activeElement);
+
     clearTimeout(this.open_text_anim_timeout);
     this.$div.classList.remove('joinchat--chatbox', 'joinchat--tooltip', 'joinchat--opening');
+    this.$('.joinchat__button')?.setAttribute('aria-expanded', 'false');
+
+    // Restore focus (chatbox content is no longer focusable)
+    if (restore_focus) (return_focus && return_focus.isConnected ? return_focus : this.$('.joinchat__button'))?.focus({ preventScroll: true });
+    return_focus = null;
 
     if (this.settings.message_badge) {
       this.$('.joinchat__badge').classList.remove('joinchat__badge--out');
@@ -288,6 +308,16 @@
   joinchat_obj.close = function () {
     this.save_hash();
     this.chatbox_hide();
+  }
+
+  // Remove Chatbox (e.g. add-ons with a single contact): button opens WhatsApp directly
+  joinchat_obj.remove_chatbox = function () {
+    const jc_chatbox = this.$('.joinchat__chatbox');
+    if (!jc_chatbox) return;
+
+    this.chatbox_hide();
+    jc_chatbox.remove();
+    ['aria-haspopup', 'aria-expanded', 'aria-controls'].forEach(attr => this.$('.joinchat__button')?.removeAttribute(attr));
   }
 
   // Random text (<jc-rand><jc-opt>A</jc-opt><jc-opt>B</jc-opt>...</jc-rand>)
@@ -388,10 +418,27 @@
     joinchat_obj.$('.joinchat__open')?.addEventListener('click', () => joinchatOpen('contact', true));
     joinchat_obj.$('.joinchat__close')?.addEventListener('click', () => joinchat_obj.close());
 
+    // Keyboard: Enter/Space activates role="button" elements (add-ons can handle their own and preventDefault)
+    joinchat_obj.$div.addEventListener('keydown', e => {
+      if (e.defaultPrevented || (e.key !== 'Enter' && e.key !== ' ')) return;
+      if (!e.target.matches('[role="button"]') || e.target.getAttribute('aria-disabled') === 'true') return;
+      e.preventDefault(); // Avoid scroll on Space
+      if (!e.repeat) e.target.click();
+    });
+
+    // Keyboard: Escape closes chatbox (capture phase, add-ons may stop propagation)
+    joinchat_obj.$div.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && joinchat_obj.chatbox) joinchat_obj.close();
+    }, true);
+
     // Opt-in toggle
+    const jc_open = joinchat_obj.$('.joinchat__open');
+    if (joinchat_obj.need_optin()) jc_open?.setAttribute('aria-disabled', 'true');
+
     joinchat_obj.$('#joinchat_optin')?.addEventListener('change', e => {
       const is_checked = e.target.checked;
       joinchat_obj.$div.classList.toggle('joinchat--optout', !is_checked);
+      jc_open?.setAttribute('aria-disabled', is_checked ? 'false' : 'true');
 
       // Dispatch optin event
       document.dispatchEvent(new CustomEvent('joinchat:optin', { detail: { optin: is_checked } }));
@@ -529,7 +576,7 @@
         if (bubble.classList.contains('joinchat__bubble--note')) {
           showBubble(bubble, 210);
         } else {
-          jc_chat.insertAdjacentHTML('beforeend', '<div class="joinchat__bubble joinchat__bubble--loading"></div>');
+          jc_chat.insertAdjacentHTML('beforeend', '<div class="joinchat__bubble joinchat__bubble--loading" aria-hidden="true"></div>');
           setTimeout(() => showBubble(bubble, random(400, 600)), Math.min((bubble.textContent.split(/\s+/).length * 60) + 210, 3000)); // Delay (word count * time) + animation delay
         }
       };

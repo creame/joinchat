@@ -13,6 +13,16 @@
   #{$rtl} & {
     --peak: var(--peak_r);
   }
+
+  // Keyboard focus on messages links & buttons (also add-ons options)
+  a,
+  button,
+  [role="button"] {
+    &:focus-visible {
+      outline: 2px solid var(--msg);
+      outline-offset: 2px;
+    }
+  }
 }
 
 #{$class}__bubble {

@@ -161,6 +161,12 @@ defined( 'WPINC' ) || exit;
 		return this.$div.classList.contains('joinchat--optout');
 	};
 
+	// Set opt-in required state (class & disabled contact button)
+	joinchat_obj.set_optout = function (optout) {
+		this.$div.classList.toggle('joinchat--optout', optout);
+		this.$('.joinchat__open')?.setAttribute('aria-disabled', optout ? 'true' : 'false');
+	};
+
 	// Show Chatbox or open WhatsApp
 	joinchat_obj.open = function (direct, phone, message) {
 		if ((direct && !this.need_optin()) || !joinchat_obj.$('.joinchat__chatbox')) {
@@ -304,7 +310,8 @@ defined( 'WPINC' ) || exit;
 		joinchat_obj.$('.joinchat__close').addEventListener('click', () => joinchat_obj.close());
 
 		// Opt-in toggle
-		joinchat_obj.$('#joinchat_optin')?.addEventListener('change', (e) => joinchat_obj.$div.classList.toggle('joinchat--optout', !e.target.checked));
+		joinchat_obj.set_optout(joinchat_obj.need_optin());
+		joinchat_obj.$('#joinchat_optin')?.addEventListener('change', (e) => joinchat_obj.set_optout(!e.target.checked));
 
 		if (joinchat_obj.settings.qr && joinchat_obj.can_qr && !joinchat_obj.is_mobile) {
 			joinchat_obj.$('.joinchat__qr').appendChild(joinchat_obj.qr(joinchat_obj.get_wa_link(undefined, undefined, false)));

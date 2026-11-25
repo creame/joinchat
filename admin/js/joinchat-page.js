@@ -447,14 +447,14 @@
       var check = $('#joinchat_optin_check')[0].checked;
       prev_jc.has_optin = text != '';
       update_has_chatbox();
-      prev_jc.$div.classList.toggle('joinchat--optout', text != '' && check);
+      prev_jc.set_optout(text != '' && check);
       if (text == '') {
         prev_jc.$('.joinchat__optin').replaceChildren();
       } else {
         text = text.replaceAll('<p>', '').replaceAll('</p>', '<br><br>').replace(/<br><br>$/, '');
         text = check ? '<label for="joinchat_optin">' + text + '</label>' : '<span>' + text + '</span>';
         prev_jc.$('.joinchat__optin').innerHTML = '<input type="checkbox" id="joinchat_optin">' + text;
-        prev_jc.$('#joinchat_optin').addEventListener('change', e => prev_jc.$div.classList.toggle('joinchat--optout', !e.target.checked));
+        prev_jc.$('#joinchat_optin').addEventListener('change', e => prev_jc.set_optout(!e.target.checked));
       }
       view_chatbox();
     }

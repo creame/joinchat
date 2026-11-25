@@ -25,6 +25,10 @@
     text-align: right;
   }
 
+  &:focus {
+    outline: none; // Receives programmatic focus on open
+  }
+
   #{$class}--chatbox & {
     content-visibility: visible;
     opacity: 1;
@@ -115,6 +119,10 @@
 
   &:active {
     background-color: rgba($black, 0.7);
+  }
+
+  &:focus-visible {
+    outline-color: var(--text) !important;
   }
 
   #{$rtl} & {

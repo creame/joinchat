@@ -33,10 +33,10 @@
     }
   }
 
-  // Opt-in disabled
-  #{$class}--optout & {
+  // Disabled (opt-in required)
+  &[aria-disabled="true"] {
     background-color: #999;
-    pointer-events: none;
+    cursor: not-allowed;
   }
 }
 
@@ -82,8 +82,8 @@
     }
   }
 
-  // Opt-in disabled
-  #{$class}--optout & {
+  // Disabled (opt-in required)
+  #{$class}__open[aria-disabled="true"] & {
     path {
       animation: none;
     }
