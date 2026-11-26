@@ -419,6 +419,10 @@ class Joinchat_Admin {
 	 */
 	public function user_meta_box( $user ) {
 
+		if ( ! $this->can_edit_user_meta( $user->ID ) ) {
+			return;
+		}
+
 		// Enqueue assets.
 		wp_enqueue_script( JOINCHAT_SLUG );
 		wp_enqueue_style( JOINCHAT_SLUG );
@@ -459,11 +463,29 @@ class Joinchat_Admin {
 
 		$user = get_user_by( 'id', (int) $id );
 
-		if ( ! $user instanceof WP_User ) {
+		if ( ! $user instanceof WP_User || ! $this->can_edit_user_meta( $user->ID ) ) {
 			return;
 		}
 
 		$this->save_meta( (int) $id, $user );
+	}
+
+	/**
+	 * Check if current user can edit Joinchat settings of a user profile
+	 *
+	 * User settings are shown on the public author archive, so only users who
+	 * can publish content are allowed to set them (not subscribers or contributors).
+	 *
+	 * @since    6.4.5
+	 * @access   private
+	 * @param  int $user_id User ID.
+	 * @return bool
+	 */
+	private function can_edit_user_meta( $user_id ) {
+
+		$capability = apply_filters( 'joinchat_user_meta_capability', 'publish_posts', $user_id );
+
+		return current_user_can( 'edit_user', $user_id ) && current_user_can( $capability );
 	}
 
 	/**

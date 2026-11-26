@@ -41,6 +41,24 @@ class Joinchat_Formatter {
 	);
 
 	/**
+	 * Characters used by formatter syntax and their entities.
+	 *
+	 * Encoded in generated html attribute values so later replacements
+	 * can never match (and rewrite) inside an already emitted tag.
+	 *
+	 * @since    6.4.5
+	 * @var array<string, string>
+	 */
+	private const SYNTAX_CHARS = array(
+		'{' => '&#123;',
+		'}' => '&#125;',
+		'[' => '&#91;',
+		']' => '&#93;',
+		'(' => '&#40;',
+		')' => '&#41;',
+	);
+
+	/**
 	 * Initialize the formatter hooks.
 	 *
 	 * @since    6.3.2
@@ -272,7 +290,7 @@ class Joinchat_Formatter {
 		$url     = self::restore_url( $groups['href'] );
 		$new_tab = '!' === substr( $url, 0, 1 );
 		$href    = self::restore_and_replace( $new_tab ? substr( $url, 1 ) : $url, 'raw' );
-		$text    = ! empty( $groups['text'] ) ? self::restore_and_replace( $groups['text'], 'html' ) : preg_replace( '/^https?:\/\//u', '', $href );
+		$text    = ! empty( $groups['text'] ) ? self::restore_and_replace( $groups['text'], 'html' ) : esc_html( preg_replace( '/^https?:\/\//u', '', $href ) );
 		$class   = ! empty( $groups['class'] ) ? ' class="' . esc_attr( $groups['class'] ) . '"' : '';
 		$rel     = '';
 		$blank   = $new_tab ? ' target="_blank"' : '';
@@ -285,7 +303,7 @@ class Joinchat_Formatter {
 			$blank = ' target="_blank"';
 		}
 
-		$output = sprintf( '<a href="%s"%s%s%s>%s</a>', esc_url( $href ), $class, $rel, $blank, $text );
+		$output = sprintf( '<a href="%s"%s%s%s>%s</a>', self::shield_attr( esc_url( $href ) ), $class, $rel, $blank, $text );
 
 		return $output;
 	}
@@ -350,7 +368,7 @@ class Joinchat_Formatter {
 		$src = self::restore_and_replace( self::restore_url( $groups['src'] ), 'raw' );
 		$w   = isset( $groups['w'] ) && is_numeric( $groups['w'] ) ? $groups['w'] : $chat_max;
 		$alt = isset( $groups['alt'] ) ? self::restore_and_replace( wp_strip_all_tags( $groups['alt'] ), 'attr' ) : '';
-		$alt = 'alt="' . $alt . '"';
+		$alt = 'alt="' . self::shield_attr( $alt ) . '"';
 
 		// If is post featured image.
 		if ( in_array( strtoupper( $src ), array( 'THUMB', 'FEATURED' ), true ) ) {
@@ -399,6 +417,9 @@ class Joinchat_Formatter {
 			$sizes[1] = esc_url( $src );
 		}
 
+		// Keep formatter syntax out of generated attributes.
+		$sizes = array_map( array( __CLASS__, 'shield_attr' ), $sizes );
+
 		if ( ! count( $sizes ) ) {
 			$output = '<code class="not-found">' . esc_html__( 'Image not found', 'creame-whatsapp-me' ) . '</code>';
 		} elseif ( $is_video ) {
@@ -425,6 +446,21 @@ class Joinchat_Formatter {
 	 */
 	public static function protect_attr( $value ) {
 		return strtr( $value, self::URL_CHARS );
+	}
+
+	/**
+	 * Encode formatter syntax characters in a generated html attribute value.
+	 *
+	 * Prevents later replacements from matching inside an already generated
+	 * tag and breaking out of the attribute. The browser decodes these
+	 * entities when it parses the attribute.
+	 *
+	 * @since 6.4.5
+	 * @param string $value escaped attribute value.
+	 * @return string
+	 */
+	private static function shield_attr( $value ) {
+		return strtr( $value, self::SYNTAX_CHARS );
 	}
 
 	/**
