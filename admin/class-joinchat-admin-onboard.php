@@ -18,6 +18,13 @@ defined( 'WPINC' ) || exit;
 class Joinchat_Admin_Onboard {
 
 	/**
+	 * ChatFunnel demo request endpoint.
+	 *
+	 * @since    6.4.5
+	 */
+	const CHATFUNNEL_ENDPOINT = 'https://eu5-api.connectif.cloud:443/integration-type/system/scrippet-notification/03362af2-f194-457a-a5c7-5b7d94f29cb6?eventId=64903bd547fb425e8608f3b3';
+
+	/**
 	 * Add onboard submenu in the WordPress admin
 	 *
 	 * @since    5.0.0
@@ -155,6 +162,7 @@ class Joinchat_Admin_Onboard {
 		$config = array(
 			'settings_url' => add_query_arg( 'onboard', 'no', Joinchat_Util::admin_url() ),
 			'img_base'     => plugins_url( 'img/', __FILE__ ),
+			'home_url'     => home_url( '/' ),
 			'user_email'   => '',
 			'nonce'        => wp_create_nonce( 'joinchat_onboard' ),
 		);
@@ -163,7 +171,7 @@ class Joinchat_Admin_Onboard {
 		$cta_value = __( "Hello 👋, welcome to *{SITE}*\n===\nCan we help you?", 'creame-whatsapp-me' ) . "\n===\n{IMG " . $cta_img . ' 180}';
 
 		$l10n = array(
-			'step_hi'         => sprintf(
+			'step_hi'          => sprintf(
 				wp_kses( /* translators: %s: User display name. */
 					_x( "Hey, <em>%s</em>. Let's set up <strong>Joinchat</strong> in less than 2 minutes.", 'onboard', 'creame-whatsapp-me' ),
 					array(
@@ -173,31 +181,43 @@ class Joinchat_Admin_Onboard {
 				),
 				esc_html( $user->display_name )
 			),
-			'step_hi_next'    => _x( "👌 OK, let's start.", 'onboard', 'creame-whatsapp-me' ),
-			'step_phone'      => _x( 'Please tell me your WhatsApp number', 'onboard', 'creame-whatsapp-me' ),
-			'step_phone_next' => _x( "Done, let's continue", 'onboard', 'creame-whatsapp-me' ),
-			'step_msg'        => _x( 'Add the text for the first message that users will send you via WhatsApp.', 'onboard', 'creame-whatsapp-me' ),
-			'step_msg_field'  => __( 'Message', 'creame-whatsapp-me' ),
-			'step_msg_value'  => esc_textarea( __( "Hi *{SITE}*! I need more info about {TITLE} {URL}\n\n_Sent with Joinchat_", 'creame-whatsapp-me' ) ),
-			'step_msg_yes'    => _x( 'Continue with this text', 'onboard', 'creame-whatsapp-me' ),
-			'step_msg_no'     => _x( "I don't want a message", 'onboard', 'creame-whatsapp-me' ),
-			'step_cta'        => _x( 'Define a Call to Action message to prompt users to interact.', 'onboard', 'creame-whatsapp-me' ),
-			'step_cta_field'  => __( 'Call to Action', 'creame-whatsapp-me' ),
-			'step_cta_value'  => esc_textarea( $cta_value ),
-			'step_cta_yes'    => _x( 'Continue with this text', 'onboard', 'creame-whatsapp-me' ),
-			'step_cta_no'     => _x( "I don't want a CTA", 'onboard', 'creame-whatsapp-me' ),
-			'step_news'       => _x( 'Finally, do you want us to send you tips to improve conversion with <strong>Joinchat</strong>?', 'onboard', 'creame-whatsapp-me' ),
-			'step_news_terms' => sprintf( /* translators: %s: Terms of Use link. */
+			'step_hi_next'     => _x( "👌 OK, let's start.", 'onboard', 'creame-whatsapp-me' ),
+			'step_phone'       => _x( 'Please tell me your WhatsApp number', 'onboard', 'creame-whatsapp-me' ),
+			'step_phone_next'  => _x( "Done, let's continue", 'onboard', 'creame-whatsapp-me' ),
+			'step_msg'         => _x( 'Add the text for the first message that users will send you via WhatsApp.', 'onboard', 'creame-whatsapp-me' ),
+			'step_msg_field'   => __( 'Message', 'creame-whatsapp-me' ),
+			'step_msg_value'   => esc_textarea( __( "Hi *{SITE}*! I need more info about {TITLE} {URL}\n\n_Sent with Joinchat_", 'creame-whatsapp-me' ) ),
+			'step_msg_yes'     => _x( 'Continue with this text', 'onboard', 'creame-whatsapp-me' ),
+			'step_msg_no'      => _x( "I don't want a message", 'onboard', 'creame-whatsapp-me' ),
+			'step_cta'         => _x( 'Define a Call to Action message to prompt users to interact.', 'onboard', 'creame-whatsapp-me' ),
+			'step_cta_field'   => __( 'Call to Action', 'creame-whatsapp-me' ),
+			'step_cta_value'   => esc_textarea( $cta_value ),
+			'step_cta_yes'     => _x( 'Continue with this text', 'onboard', 'creame-whatsapp-me' ),
+			'step_cta_no'      => _x( "I don't want a CTA", 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_intro'    => _x( 'One more thing before we finish 🎁', 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_pitch'    => wp_kses( _x( "We'll build a <strong>custom ChatFunnel for your website</strong>: an assistant that qualifies your visitors and serves them 24/7, even when you're away.", 'onboard', 'creame-whatsapp-me' ), array( 'strong' => array() ) ),
+			'step_cf_caption'  => wp_kses( _x( 'This is how <strong>Ducati</strong> serves its customers with Joinchat.', 'onboard', 'creame-whatsapp-me' ), array( 'strong' => array() ) ),
+			'step_cf_form'     => _x( 'Where should we send you the demo?', 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_web'      => _x( 'Your website', 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_web_help' => _x( "It's the website where you installed Joinchat. If the demo is for another one, change it.", 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_phone'    => _x( 'Your WhatsApp', 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_email'    => _x( 'Your email', 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_email_ph' => _x( 'you@email.com', 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_terms'    => sprintf( /* translators: %s: Terms of Use link. */
 				wp_kses( _x( 'I accept the <a href="%s" target="_blank">terms of use and privacy policy</a>', 'onboard', 'creame-whatsapp-me' ), Joinchat_Admin::KSES_LINK ),
 				esc_url( Joinchat_Util::link( 'terms', 'onboard' ) )
 			),
-			'step_news_yes'   => _x( 'OK, keep me posted', 'onboard', 'creame-whatsapp-me' ),
-			'step_news_no'    => _x( 'No, thanks', 'onboard', 'creame-whatsapp-me' ),
-			'step_inbox'      => _x( '👍 Perfect, we have just sent you an email to your account, visit your mailbox to confirm your subscription.', 'onboard', 'creame-whatsapp-me' ),
-			'step_inbox_next' => _x( 'Done!', 'onboard', 'creame-whatsapp-me' ),
-			'step_success'    => _x( '🥳 Great, <strong>Joinchat</strong> is up and running.', 'onboard', 'creame-whatsapp-me' ),
-			'step_fail'       => _x( '😖 Sorry, something went wrong.', 'onboard', 'creame-whatsapp-me' ),
-			'step_settings'   => ucfirst( __( 'go to Joinchat Settings', 'creame-whatsapp-me' ) ),
+			'step_cf_value'    => '⏱️ ' . wp_kses( _x( 'Valued at €90. <strong>Free if you activate Joinchat Premium within 3 days of receiving your demo.</strong>', 'onboard', 'creame-whatsapp-me' ), array( 'strong' => array() ) ),
+			'step_cf_yes'      => _x( '🎁 I want my ChatFunnel', 'onboard', 'creame-whatsapp-me' ),
+			'step_cf_no'       => _x( 'Not now, thanks', 'onboard', 'creame-whatsapp-me' ),
+			/* translators: %s: website domain. */
+			'step_cf_done'     => wp_kses( _x( "Done! 🙌 We're already preparing your ChatFunnel for <strong>%s</strong>.", 'onboard', 'creame-whatsapp-me' ), array( 'strong' => array() ) ),
+			'step_cf_when'     => wp_kses( _x( "Within 24 hours you'll receive the demo on WhatsApp so you can try it. From then on you'll have <strong>3 days</strong> to activate it for free with Joinchat Premium.", 'onboard', 'creame-whatsapp-me' ), array( 'strong' => array() ) ),
+			'step_cf_later'    => _x( 'Changed your mind? You can request your ChatFunnel from Settings.', 'onboard', 'creame-whatsapp-me' ),
+			'step_success'     => _x( '🥳 Great, <strong>Joinchat</strong> is up and running.', 'onboard', 'creame-whatsapp-me' ),
+			'step_fail'        => _x( '😖 Sorry, something went wrong.', 'onboard', 'creame-whatsapp-me' ),
+			'step_settings'    => ucfirst( __( 'go to Joinchat Settings', 'creame-whatsapp-me' ) ),
+			'step_view'        => _x( 'See my button on the website', 'onboard', 'creame-whatsapp-me' ),
 		);
 
 		// Enqueue scripts.
@@ -220,22 +240,27 @@ class Joinchat_Admin_Onboard {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$data = isset( $_POST['data'] ) ? Joinchat_Util::clean_input( (array) $_POST['data'] ) : array();
 
+		// ChatFunnel demo request (not a setting).
+		$chatfunnel = isset( $data['chatfunnel'] ) && is_array( $data['chatfunnel'] ) ? $data['chatfunnel'] : array();
+		unset( $data['chatfunnel'] );
+
 		// Save settings.
 		$settings = array_merge( jc_common()->settings, $data );
 		$updated  = update_option( JOINCHAT_SLUG, $settings, true );
 
-		// Newsletter subscription.
-		$newsletter = true;
+		$requested = true;
 
-		if ( ! empty( $data['newsletter'] ) ) {
+		if ( ! empty( $chatfunnel ) && self::CHATFUNNEL_ENDPOINT ) {
 			$body = array(
-				'email' => $data['newsletter'],
+				'web'   => esc_url_raw( $chatfunnel['web'] ?? '' ),
+				'phone' => Joinchat_Util::clean_whatsapp( $chatfunnel['phone'] ?? '' ),
+				'email' => sanitize_email( $chatfunnel['email'] ?? '' ),
 				'site'  => get_site_url(),
 				'lang'  => get_bloginfo( 'language' ),
 			);
 
 			$response = wp_remote_post(
-				'https://eu5-api.connectif.cloud:443/integration-type/system/scrippet-notification/03362af2-f194-457a-a5c7-5b7d94f29cb6?eventId=64903bd547fb425e8608f3b3',
+				self::CHATFUNNEL_ENDPOINT,
 				array(
 					'headers' => array( 'Content-Type' => 'application/json' ),
 					'body'    => wp_json_encode( $body ),
@@ -243,10 +268,10 @@ class Joinchat_Admin_Onboard {
 				)
 			);
 
-			$newsletter = ! is_wp_error( $response );
+			$requested = ! is_wp_error( $response ) && wp_remote_retrieve_response_code( $response ) < 400;
 		}
 
-		if ( ! $updated || ! $newsletter ) {
+		if ( ! $updated || ! $requested ) {
 			wp_send_json_error();
 		} else {
 			wp_send_json_success();

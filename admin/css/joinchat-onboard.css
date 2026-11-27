@@ -248,6 +248,38 @@
   border-color: var(--hover);
 }
 
+.joinchat__message--options:has(.joinchat__option--secondary) .joinchat__option--link {
+  /* flex: 1 1 0; */
+  width: 100%;
+  /* min-width: 180px; */
+}
+
+.joinchat__option--link.joinchat__option--secondary {
+  background: transparent;
+  color: var(--color);
+}
+
+.joinchat__option--link.joinchat__option--secondary:hover,
+.joinchat__option--link.joinchat__option--secondary:active,
+.joinchat__option--link.joinchat__option--secondary:focus {
+  background: transparent;
+  color: var(--hover);
+}
+
+.joinchat__note {
+  order: -2;
+  width: 100%;
+  padding: 0 16px;
+  color: #515151;
+  font-size: 13px;
+  line-height: 1.33;
+  text-align: right;
+}
+
+[dir="rtl"] .joinchat__note {
+  text-align: left;
+}
+
 .joinchat__message a {
   color: var(--color) !important;
   font-size: 1em;
@@ -275,6 +307,27 @@
   display: block;
   margin: 0;
   border-radius: 28px;
+}
+
+/* Media with caption */
+.joinchat__message:has(> .joinchat__media) {
+  padding: 5px;
+}
+
+.joinchat__media video,
+.joinchat__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 28px;
+  background: #f1f1f1;
+}
+
+.joinchat__caption {
+  padding: 8px 15px 6px;
+  font-size: 14px;
+  line-height: 1.33;
 }
 
 @-webkit-keyframes joinchat_msg {
@@ -333,6 +386,51 @@
 
 .joinchat__message textarea {
   field-sizing: content;
+}
+
+/* ChatFunnel demo form */
+.joinchat__form .joinchat__field {
+  margin-top: 14px;
+}
+
+.joinchat__form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.joinchat__form .joinchat__field input,
+.joinchat__form .iti {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.joinchat__form .iti input {
+  margin-top: 0;
+}
+
+.joinchat__form small {
+  display: block;
+  margin-top: 4px;
+  color: #515151;
+  font-size: 12px;
+  line-height: 1.33;
+}
+
+.joinchat__form .joinchat__optin {
+  margin: 16px 0 12px 2px;
+}
+
+.joinchat__value {
+  padding: 10px 12px 10px 30px;
+  border: 1px solid rgb(249 96 58 / 30%);
+  border-radius: 8px;
+  background: rgb(249 96 58 / 6%);
+  font-size: 14px;
+  line-height: 1.4;
+  text-indent: -20px;
 }
 
 .joinchat__optin {

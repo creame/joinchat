@@ -45,6 +45,7 @@
       this.step_number = number || 0;
       this.step = joinchat_steps[this.step_number] || null;
       this.msg = 0;
+      this.$validate = null;
       if (!!this.step) this.nextMessage();
       else console.log("Joinchat: missing step " + number);
     },
@@ -52,6 +53,7 @@
     // Load step next message
     nextMessage: function () {
       var msg = this.step.content[this.msg] || false;
+      if (typeof msg == 'function') msg = msg.call(this);
       if (msg) {
         this.loading();
         this.delay(function () {
@@ -86,12 +88,13 @@
       if (this.step.options.length == 1 && this.step.options[0].text == '') {
         this.doOption(this.step.options[0]);
       } else {
-        var msg = '', n = this.step_number, that = this;
+        var msg = this.step.note ? '<div class="joinchat__note">' + this.step.note + '</div>' : '', n = this.step_number, that = this;
         $.each(this.step.options, function (i, option) {
           if (option.type == 'contact') that.doOption(option);
           else msg += '<div class="joinchat__option joinchat__option--' + option.type + ' ' + (option.class || '') + '" role="button" tabindex="0" data-option="' + n + '-' + i + '">' + option.text + '</div>';
         });
         this.addMessage(msg, 'joinchat__message--options');
+        if (this.$validate) this.$validate();
       }
     },
 
@@ -151,10 +154,26 @@
       this.doOptionGoto(option);
     },
 
-    doOptionNewsletter: function (option) {
-      joinchat_obj.$(option.field).prop('readOnly', true);
-      this.saved['newsletter'] = option.action == 'save' ? joinchat_obj.$(option.field).val() : '';
+    doOptionChatfunnel: function (option) {
+      joinchat_obj.$('.joinchat__form').find('input').prop('readOnly', true);
+      if (option.action == 'save') {
+        var phone = joinchat_obj.$('#joinchat_cf_phone').get(0);
+        this.saved['chatfunnel'] = {
+          web: joinchat_obj.$('#joinchat_cf_web').val().trim(),
+          phone: has_iti ? window.joinchat_iti.getNumber(phone) : $(phone).val().trim(),
+          email: joinchat_obj.$('#joinchat_cf_email').val().trim(),
+        };
+      } else {
+        delete this.saved['chatfunnel'];
+      }
       this.saveOnboard(option);
+    },
+
+    // Domain of ChatFunnel website (escaped)
+    chatfunnelDomain: function () {
+      var web = (this.saved['chatfunnel'] || {}).web || '';
+      try { web = new URL(web).hostname.replace(/^www\./, ''); } catch (_) { }
+      return $('<div>').text(web).html();
     },
 
     saveOnboard: function (option) {
@@ -164,7 +183,7 @@
       this.loading();
       $.post(ajaxurl, { action: 'joinchat_onboard', nonce: joinchat_settings.nonce, data: this.saved }, null, 'json')
         .always(function () { that.$last_msg.remove(); })
-        .done(function () { that.loadStep(that.step_number + (!!that.saved['newsletter'] ? 1 : 2)); })
+        .done(function () { that.loadStep(that.step_number + (!!that.saved['chatfunnel'] ? 1 : 2)); })
         .fail(function () { that.loadStep(that.step_number + 3); });
     },
 
@@ -184,15 +203,46 @@
         $msg.html(msg.replace('{INPUT message}', '<textarea id="joinchat_message_send" name="joinchat[message_send]" rows="4" class="regular-text">' + joinchat_l10n.step_msg_value + '</textarea>'));
       } else if (msg.includes('{INPUT cta}')) {
         $msg.html(msg.replace('{INPUT cta}', '<textarea id="joinchat_message_text" name="joinchat[message_text]" rows="4" class="regular-text">' + joinchat_l10n.step_cta_value + '</textarea>'));
-      } else if (msg.includes('{INPUT newsletter}')) {
-        $msg.html(msg.replace('{INPUT newsletter}', '<input id="joinchat_email" name="joinchat[button_tip]" value="' + joinchat_settings.user_email + '" type="email" maxlength="60" class="regular-text" placeholder="john@example.com"></input>\n' +
-          '<div class="joinchat__optin"><input type="checkbox" id="joinchat_optin"><label for="joinchat_optin">' + joinchat_l10n.step_news_terms + '</label></div>'));
+      } else if (msg.includes('{INPUT chatfunnel}')) {
+        $msg.html(msg.replace('{INPUT chatfunnel}', '<div class="joinchat__form">' +
+          '<div class="joinchat__field"><label for="joinchat_cf_web">' + joinchat_l10n.step_cf_web + '</label>' +
+          '<input id="joinchat_cf_web" type="url" value="" maxlength="200" placeholder="https://"><small>' + joinchat_l10n.step_cf_web_help + '</small></div>' +
+          '<div class="joinchat__field"><label for="joinchat_cf_phone">' + joinchat_l10n.step_cf_phone + '</label>' +
+          '<input id="joinchat_cf_phone" type="text" value=""></div>' +
+          '<div class="joinchat__field"><label for="joinchat_cf_email">' + joinchat_l10n.step_cf_email + '</label>' +
+          '<input id="joinchat_cf_email" type="email" value="" maxlength="100" placeholder="' + joinchat_l10n.step_cf_email_ph + '"></div>' +
+          '<div class="joinchat__optin"><input type="checkbox" id="joinchat_cf_optin"><label for="joinchat_cf_optin">' + joinchat_l10n.step_cf_terms + '</label></div>' +
+          '<div class="joinchat__value">' + joinchat_l10n.step_cf_value + '</div>' +
+          '</div>'));
+        $msg.css('z-index', 1); // Flag dropdown over option buttons.
 
-        $msg.find('#joinchat_email,#joinchat_optin').on('input change', function () {
-          var $email = $msg.find('#joinchat_email');
-          var is_valid = $email.val().trim() != '' && $email.get(0).checkValidity() && $msg.find('#joinchat_optin').get(0).checked;
+        // Set values as properties (no HTML escaping issues)
+        $msg.find('#joinchat_cf_web').val(joinchat_settings.home_url);
+        $msg.find('#joinchat_cf_phone').val(this.saved['telephone'] || '');
+        $msg.find('#joinchat_cf_email').val(joinchat_settings.user_email);
+
+        var phone_valid = !has_iti;
+        var validate = function () {
+          var web = $msg.find('#joinchat_cf_web').get(0);
+          var email = $msg.find('#joinchat_cf_email').get(0);
+          var phone = $msg.find('#joinchat_cf_phone').get(0);
+          var is_valid = web.value.trim() != '' && web.checkValidity() &&
+            email.value.trim() != '' && email.checkValidity() &&
+            phone.value.trim() != '' && phone_valid &&
+            $msg.find('#joinchat_cf_optin').get(0).checked;
           joinchat_obj.$('.joinchat__option--accept').toggleClass('joinchat__option--disabled', !is_valid);
-        });
+        };
+
+        if (has_iti) {
+          window.joinchat_iti.init($msg.find('#joinchat_cf_phone')[0], { hiddenInputName: 'joinchat_cf_phone' }, {
+            syncHiddenInput: false,
+            onChange: function (_, is_valid) { phone_valid = is_valid; validate(); },
+          });
+        }
+
+        $msg.find('input').on('input change', validate);
+        this.$validate = validate; // Validate when options are added
+        return; // Don't autofocus: the form is long and prefilled
       }
 
       $msg.find('input,textarea').get(0).focus();
@@ -270,34 +320,44 @@
     },
     {
       'content': [
-        '<img src="' + joinchat_settings.img_base + 'onboard-04.webp" alt="">',
-        joinchat_l10n.step_news + '<br>{INPUT newsletter}'
+        joinchat_l10n.step_cf_intro,
+        joinchat_l10n.step_cf_pitch,
+        '<div class="joinchat__media"><video src="' + joinchat_settings.img_base + 'onboard-ducati.mp4" width="800" height="472" autoplay loop muted playsinline></video></div>' +
+        '<div class="joinchat__caption">' + joinchat_l10n.step_cf_caption + '</div>',
+        '<strong>' + joinchat_l10n.step_cf_form + '</strong>{INPUT chatfunnel}',
       ],
       'options': [
         {
-          'type': 'newsletter',
-          'class': 'joinchat__option--accept joinchat__option--disabled',
-          'text': joinchat_l10n.step_news_yes,
-          'action': 'save',
-          'field': '#joinchat_email,#joinchat_optin',
-        },
-        {
-          'type': 'newsletter',
-          'text': joinchat_l10n.step_news_no,
+          'type': 'chatfunnel',
+          'text': joinchat_l10n.step_cf_no,
           'class': 'joinchat__option--skip',
           'action': 'skip',
-          'field': '#joinchat_email,#joinchat_optin',
+        },
+        {
+          'type': 'chatfunnel',
+          'class': 'joinchat__option--accept joinchat__option--disabled',
+          'text': joinchat_l10n.step_cf_yes,
+          'action': 'save',
         },
       ]
     },
     {
       'content': [
-        joinchat_l10n.step_inbox
+        function () { return joinchat_l10n.step_cf_done.replace('%s', this.chatfunnelDomain()); },
+        joinchat_l10n.step_cf_when,
+        '<img src="' + joinchat_settings.img_base + 'onboard-05.webp" alt="">',
       ],
       'options': [
         {
-          'type': 'goto',
-          'text': joinchat_l10n.step_inbox_next,
+          'type': 'link',
+          'text': joinchat_l10n.step_settings,
+          'class': 'joinchat__option--secondary',
+          'value': joinchat_settings.settings_url,
+        },
+        {
+          'type': 'link',
+          'text': joinchat_l10n.step_view,
+          'value': '!' + joinchat_settings.home_url,
         },
       ]
     },
@@ -306,11 +366,18 @@
         joinchat_l10n.step_success,
         '<img src="' + joinchat_settings.img_base + 'onboard-05.webp" alt="">',
       ],
+      'note': joinchat_l10n.step_cf_later,
       'options': [
         {
           'type': 'link',
           'text': joinchat_l10n.step_settings,
+          'class': 'joinchat__option--secondary',
           'value': joinchat_settings.settings_url,
+        },
+        {
+          'type': 'link',
+          'text': joinchat_l10n.step_view,
+          'value': '!' + joinchat_settings.home_url,
         },
       ]
     },
