@@ -329,6 +329,9 @@ class Joinchat {
 		$this->loader->add_filter( 'joinchat_field_output', $plugin_premium, 'field_ads', 10, 3 );
 
 		$this->loader->add_action( 'joinchat_admin_header', $plugin_premium, 'header_coupon' );
+
+		$this->loader->add_action( 'joinchat_dashboard_widget_after_chart', $plugin_premium, 'dashboard_ad' );
+		$this->loader->add_action( 'wp_ajax_joinchat_dashboard_ad_dismiss', $plugin_premium, 'ajax_dashboard_ad_dismiss' );
 	}
 
 	/**

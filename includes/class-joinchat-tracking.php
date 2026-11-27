@@ -101,6 +101,7 @@ class Joinchat_Tracking {
 		$today  = $this->get_day_clicks( current_time( 'Ymd' ) );
 		$week   = $this->get_period_clicks( 7 );
 		$rows   = $this->get_recent_rows( 30 );
+		$stats  = compact( 'total', 'today', 'week', 'rows' );
 
 		?>
 		<div class="joinchat-tracking-widget">
@@ -113,6 +114,16 @@ class Joinchat_Tracking {
 			<div style="margin-top:4px;">
 				<?php echo $this->render_chart_svg( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
+
+			<?php
+			/**
+			 * Fires after the dashboard widget chart.
+			 *
+			 * @since 6.4.5
+			 * @param array $stats Click stats: total, today, week and rows (last 30 days).
+			 */
+			do_action( 'joinchat_dashboard_widget_after_chart', $stats );
+			?>
 		</div>
 		<?php
 	}

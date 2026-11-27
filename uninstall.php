@@ -33,8 +33,9 @@ if ( isset( $joinchat_option['clear'] ) && 'yes' === $joinchat_option['clear'] )
 	// Delete term meta '_joinchat' added by plugin.
 	$wpdb->delete( $wpdb->prefix . 'termmeta', array( 'meta_key' => '_joinchat' ) );
 
-	// Delete user meta '_joinchat' added by plugin.
-	$wpdb->delete( $wpdb->prefix . 'usermeta', array( 'meta_key' => '_joinchat' ) );
+	// Delete user meta '_joinchat' and dashboard ad state added by plugin (users table is shared on multisite).
+	delete_metadata( 'user', 0, '_joinchat', '', true );
+	delete_metadata( 'user', 0, 'joinchat_dashboard_ad', '', true );
 
 	// TODO: delete WPML/Polylang translations.
 
