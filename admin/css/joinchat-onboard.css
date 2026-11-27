@@ -249,9 +249,7 @@
 }
 
 .joinchat__message--options:has(.joinchat__option--secondary) .joinchat__option--link {
-  /* flex: 1 1 0; */
   width: 100%;
-  /* min-width: 180px; */
 }
 
 .joinchat__option--link.joinchat__option--secondary {

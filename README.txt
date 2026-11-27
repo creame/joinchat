@@ -5,7 +5,7 @@ Tags: WhatsApp, WhatsApp Button, Click to Chat, Floating Button, Chat
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 6.4.4
+Stable tag: 6.4.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,7 @@ A complete WhatsApp conversion toolkit for WordPress, designed to capture more l
 * **WooCommerce integration**, with a contact button next to "Add to cart" and shop-specific CTAs.
 * **Analytics built in** — Clicks counter in your WordPress dashboard. Events for Google Analytics 4, Google Tag Manager and Facebook Pixel, plus Google Ads conversions.
 * **Lightweight and fast** — JavaScript with no dependencies and lazy-loaded styles. No render-blocking.
+* **Accessible** — full keyboard navigation, focus management and screen reader support.
 * **Customizable site-wide** or at the page, product, category, etc. level.
 
 ## 🛡️ Say goodbye to the fear of WhatsApp bans
@@ -53,7 +54,7 @@ With Joinchat, you can unlock the full potential of WhatsApp's "click to chat" f
 
 Joinchat Free is just the start. **Premium and AI** unlock its full conversion potential.
 
-* 🌍 **Show or hide the button by country** — 🆕 — geo-target your visitors with country-specific rules. Perfect for international stores, regional campaigns and multi-language sites.
+* 🌍 **Show or hide the button by country** — geo-target your visitors with country-specific rules. Perfect for international stores, regional campaigns and multi-language sites.
 * 💬 **Add more support channels** — extend beyond WhatsApp with Telegram, Facebook Messenger, phone calls and more, all from the same widget.
 * 🕒 **Multi-agent with custom schedules** — assign chats to the right person at the right time. Each agent works their own hours and only takes chats when available, and you can **set an alternative CTA when no agents are online**.
 * 🔁 **Add a Chat Funnel** — guided conversational flows that qualify and capture leads automatically with higher conversion than a form, 24/7, even when no one is at the desk.
@@ -153,6 +154,14 @@ Only loads what's needed, when it's needed. Joinchat is lightweight and follows 
 
 See [Tests Report](https://wphive.com/plugins/creame-whatsapp-me/) and [Speed Score](https://makewpfast.com/plugins/creame-whatsapp-me/).
 
+### ♿ Accessible for everyone
+Every visitor can start a chat, whatever device or assistive technology they use.
+
+- **Keyboard navigation**: open, use and close the chat window with Tab, Enter, Space and Escape.
+- **Focus management**: focus moves into the chat window when it opens and returns to the button when it closes, with visible focus styles.
+- **Screen reader support**: labelled buttons, chat messages announced as they appear and decorative elements hidden.
+- **Accessible opt-in**: the consent checkbox is reachable by keyboard and the contact button announces when it's disabled.
+
 ### 🔕 No distractions
 Joinchat integrates with all major Visual Editors and Page Builders and will not appear when editing a page.
 
@@ -245,6 +254,11 @@ add_filter( 'joinchat_capability', function(){ return 'manage_woocommerce'; } );
 
 // e.g. allow editors:
 add_filter( 'joinchat_capability', function(){ return 'edit_pages'; } );`
+
+Joinchat settings in the user profile (for author archives) are available to users with `publish_posts` capability. You can change it with the filter `"joinchat_user_meta_capability"`.
+
+`// e.g. only editors and administrators:
+add_filter( 'joinchat_user_meta_capability', function(){ return 'edit_others_posts'; } );`
 
 Since v4.4 Joinchat menu is placed as direct menu in your wp-admin but you can change it with the filter `"joinchat_submenu"`:
 
@@ -380,6 +394,14 @@ To ensure a non-persistent data mode, you can use **Joinchat Premium** privacy c
 
 
 == Changelog ==
+
+= 6.4.5 =
+* **NEW** Frontend accessibility improvements: keyboard navigation, focus management, screen reader labels and `:focus-visible` styles
+* Onboarding wizard: request a free custom ChatFunnel demo for your website
+* Joinchat settings in user profile restricted to users who can publish posts (filter `joinchat_user_meta_capability`)
+* Exclude Joinchat "view" field from WPML translation jobs
+* Fix theme color variants and message links readability on very light/dark colors
+* **Security fix** stored XSS in Call to Action formatter (reported by Santh via Patchstack)
 
 = 6.4.4 =
 * **NEW** WPML config to translate Joinchat post/term settings and Joinchat Button block (phone and message)
