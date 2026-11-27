@@ -1,7 +1,11 @@
 {
   "extends": ["stylelint-config-standard"],
+  "customSyntax": "postcss-scss",
   "rules": {
     "at-rule-no-unknown": null,
-    "color-function-notation": "modern"
+    "at-rule-prelude-no-invalid": null,
+    "color-function-notation": "modern",
+    "import-notation": "string",
+    "value-no-invalid": null
   }
 }
